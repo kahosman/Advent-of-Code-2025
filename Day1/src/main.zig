@@ -20,7 +20,7 @@ pub fn main() !void {
     _ = try getPassword(alloc, filename);
 }
 
-pub fn getPassword(alloc: std.mem.Allocator, filename: []const u8) !i16 {
+pub fn getPassword(alloc: std.mem.Allocator, filename: []const u8) !i64 {
     var oldPos: i32 = 50;
 
     var fl = try Day1.File.read(
@@ -30,17 +30,26 @@ pub fn getPassword(alloc: std.mem.Allocator, filename: []const u8) !i16 {
     );
     defer fl.deinit();
     var counter: i16 = 0;
+    var turns: i64 = 0;
     for (fl.lines()) |line| {
         std.debug.print("line = '{s}'\n", .{line});
-        const newPos: i32 = try Day1.turnDial(oldPos, line);
-        oldPos = newPos;
-        if (newPos == 0) {
+
+        if (line.len < 2) {
+            return error.ValueError;
+        }
+        const parsedNum: i32 = try std.fmt.parseInt(i32, line[1..line.len], 10);
+        const rightTurn: bool = try Day1.isDirectionRight(line[0]);
+        const newDialPos: i32 = Day1.getNewDialPosition(oldPos, parsedNum, rightTurn);
+
+        turns += Day1.getAmountsOfPassingZero(oldPos, parsedNum, rightTurn);
+        oldPos = newDialPos;
+        if (newDialPos == 0) {
             counter += 1;
         }
-        std.debug.print("The new dial position is: {}.\n", .{newPos});
+        std.debug.print("The new dial position is: {}.\n", .{newDialPos});
     }
-    std.debug.print("The password is: {}.\n", .{counter});
-    return counter;
+    std.debug.print("The password is: {}.\n", .{turns});
+    return turns;
 }
 
 test "example" {
@@ -48,5 +57,5 @@ test "example" {
     defer _ = gpa.deinit();
     const alloc = gpa.allocator();
 
-    try std.testing.expectEqual(@as(i16, 3), getPassword(alloc, "example.txt"));
+    try std.testing.expectEqual(@as(i64, 6), getPassword(alloc, "example.txt"));
 }
