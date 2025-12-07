@@ -30,31 +30,27 @@ pub fn getNewDialPosition(oldPos: i32, turnAmount: i32, rightTurn: bool) i32 {
 }
 
 pub fn getAmountsOfPassingZero(oldPos: i32, turnAmount: i32, rightTurn: bool) i64 {
-    var res: i64 = 0;
-    const passes: f64 = @as(f64, @floatFromInt(turnAmount)) / 100;
-    const wholePasses: u32 = @as(u32, @intFromFloat(passes));
-
-    res += wholePasses;
-    const remainder: i32 = @as(i32, @intFromFloat((passes - @floor(passes)) * 100));
-    if (rightTurn) {
-        if ((oldPos + remainder) >= 100) {
-            res += 1;
-        }
+    var turnValue: i32 = 0;
+    var turns: i64 = 0;
+    if (rightTurn == false) {
+        turnValue = -1 * turnAmount;
     } else {
-        if (oldPos == 0) {
-            if ((oldPos - remainder + 100) <= 0) {
-                res += 1;
-            }
-        } else {
-            if ((oldPos - remainder) <= 0) {
-                res += 1;
-            }
-        }
+        turnValue = turnAmount;
+    }
+    const delta: i32 = oldPos + turnValue;
+
+    if (delta > 0) {
+        turns = ((@divFloor(delta, 100)) - (@divFloor(oldPos, 100)));
+    } else {
+        turns = ((@divFloor((oldPos - 1), 100)) - (@divFloor((delta - 1), 100)));
     }
 
-    std.debug.print(" RES: {}, Passes: {} wholepasses:{}, oldPos: {}, remainder {} \n", .{ res, passes, wholePasses, oldPos, remainder });
+    if (turns < 0) {
+        turns *= -1;
+    }
+    std.debug.print("turns: {}\n", .{turns});
 
-    return res;
+    return turns;
 }
 
 test "getAmountsOfPassingZero" {
